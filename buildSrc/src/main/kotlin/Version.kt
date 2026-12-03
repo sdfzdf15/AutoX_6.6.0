@@ -40,4 +40,5 @@ data class Versions(
     val target: Int = 26,
 ){
     val javaVersion: JavaVersion = JavaVersion.VERSION_17
+    val javaVersionInt = 17
 }

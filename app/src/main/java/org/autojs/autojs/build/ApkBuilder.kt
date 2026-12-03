@@ -74,6 +74,8 @@ class ApkBuilder(
      */
     suspend fun prepare(): ApkBuilder {
         _progressState.emit(BuildState.PREPARE)
+        // 解压前清空工作目录，避免上一次打包残留的文件（如已取消勾选的默认模型）被带进本次产物
+        delete(File(workspacePath))
         File(workspacePath).mkdirs()
         apkPackager.unzip()
         unzipLibs()

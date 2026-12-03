@@ -332,21 +332,29 @@ class BuildViewModel(private val app: Application, private var source: String) :
 
     private fun updateAssets(oldAsset: List<Asset>): List<Asset> {
         val assetsList = oldAsset.toMutableList()
+        // 默认模型 asset 的 form 是固定值；取消勾选时按 form 精确移除，
+        // 避免误删用户自定义模型（自定义模型的 form 是本地路径，不是 file:///android_asset/...）。
+        val defaultPaddleModelForm = Constant.Protocol.ASSETS + Constant.Assets.PADDLE_OCR
+        val defaultMlKitModelForm = Constant.Protocol.ASSETS + Constant.Assets.GOOGLE_ML_KIT_OCR
         if (isRequiredDefaultOcrModelData) {
             assetsList.addIfNotExist(
                 Asset(
-                    form = Constant.Protocol.ASSETS + Constant.Assets.PADDLE_OCR,
+                    form = defaultPaddleModelForm,
                     to = Constant.Assets.PADDLE_OCR
                 )
             )
+        } else {
+            assetsList.removeAll { it.form == defaultPaddleModelForm }
         }
         if (isRequiredMlKitOCR) {
             assetsList.addIfNotExist(
                 Asset(
-                    form = Constant.Protocol.ASSETS + Constant.Assets.GOOGLE_ML_KIT_OCR,
+                    form = defaultMlKitModelForm,
                     to = Constant.Assets.GOOGLE_ML_KIT_OCR
                 )
             )
+        } else {
+            assetsList.removeAll { it.form == defaultMlKitModelForm }
         }
         if (!isSingleFile) {
             assetsList.addIfNotExist(
