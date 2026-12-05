@@ -291,6 +291,106 @@ module.exports = function (runtime, scope) {
             return result;
         }
 
+        images.canny = function (img, threshold1, threshold2, apertureSize, L2gradient) {
+            initIfNeeded();
+            var mat = new Mat();
+            apertureSize = apertureSize == undefined ? 3 : apertureSize;
+            L2gradient = L2gradient == undefined ? false : L2gradient;
+            Imgproc.Canny(img.mat, mat, threshold1, threshold2, apertureSize, L2gradient);
+            return images.matToImage(mat);
+        }
+
+        images.findContours = function (img, options) {
+            initIfNeeded();
+            options = options || {};
+            var modeMap = {
+                "EXTERNAL": Imgproc.RETR_EXTERNAL,
+                "LIST": Imgproc.RETR_LIST,
+                "TREE": Imgproc.RETR_TREE,
+                "CCOMP": Imgproc.RETR_CCOMP
+            };
+            var methodMap = {
+                "SIMPLE": Imgproc.CHAIN_APPROX_SIMPLE,
+                "NONE": Imgproc.CHAIN_APPROX_NONE
+            };
+            var mode = modeMap[options.mode || "EXTERNAL"];
+            var method = methodMap[options.method || "SIMPLE"];
+
+            var offsetX = 0, offsetY = 0;
+            var src = img.mat;
+            if (options.region != undefined) {
+                var regionRect = buildRegion(options.region, img);
+                src = new Mat(img.mat, regionRect);
+                offsetX = regionRect.x;
+                offsetY = regionRect.y;
+            }
+
+            var contours = new java.util.ArrayList();
+            var hierarchy = new Mat();
+            Imgproc.findContours(src, contours, hierarchy, mode, method);
+
+            var minArea = options.minArea || 0;
+            var maxArea = options.maxArea == undefined ? Infinity : options.maxArea;
+            var result = [];
+            for (var i = 0; i < contours.size(); i++) {
+                var contour = contours.get(i);
+                var area = Imgproc.contourArea(contour);
+                if (area >= minArea && area <= maxArea) {
+                    var rect = Imgproc.boundingRect(contour);
+                    var pts = contour.toArray();
+                    var points = [];
+                    for (var j = 0; j < pts.length; j++) {
+                        points.push({ x: pts[j].x + offsetX, y: pts[j].y + offsetY });
+                    }
+                    result.push({
+                        index: i,
+                        points: points,
+                        area: area,
+                        bounds: {
+                            left: rect.x + offsetX,
+                            top: rect.y + offsetY,
+                            right: rect.x + rect.width + offsetX,
+                            bottom: rect.y + rect.height + offsetY
+                        }
+                    });
+                }
+                contour.release();
+            }
+            hierarchy.release();
+            if (options.region != undefined) {
+                src.release();
+            }
+            return result;
+        }
+
+        images.drawContours = function (img, contours, contourIdx, color, thickness) {
+            initIfNeeded();
+            if (contours == undefined || contours.length == 0) {
+                return img;
+            }
+            contourIdx = contourIdx == undefined ? -1 : contourIdx;
+            thickness = thickness == undefined ? 2 : thickness;
+            var list = new java.util.ArrayList();
+            for (var i = 0; i < contours.length; i++) {
+                var pts = contours[i].points;
+                if (!pts || pts.length == 0) {
+                    continue;
+                }
+                var points = [];
+                for (var j = 0; j < pts.length; j++) {
+                    points.push(new Point(pts[j].x, pts[j].y));
+                }
+                var mop = new MatOfPoint();
+                mop.fromArray(points);
+                list.add(mop);
+            }
+            Imgproc.drawContours(img.mat, list, contourIdx, toScalar(color), thickness);
+            for (var k = 0; k < list.size(); k++) {
+                list.get(k).release();
+            }
+            return img;
+        }
+
         images.resize = function (img, size, interpolation) {
             initIfNeeded();
             var mat = new Mat();
@@ -540,6 +640,14 @@ module.exports = function (runtime, scope) {
                 size = [size[0], size[0]];
             }
             return new Size(size[0], size[1]);
+        }
+
+        function toScalar(color) {
+            if (color == undefined) {
+                return new Scalar(0, 255, 0, 255);
+            }
+            color = parseColor(color);
+            return new Scalar(colors.blue(color), colors.green(color), colors.red(color), colors.alpha(color));
         }
 
         function initIfNeeded() {

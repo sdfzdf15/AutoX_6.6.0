@@ -31,7 +31,31 @@ module.exports = function (runtime, global) {
             case 3:
                 result = paddle.ocr(arguments[0], arguments[1], arguments[2])
         }
-        return result.map(e => e.words)
+        return result.map(e => e.text)
+    }
+
+    paddle.initOcr = function (modelPath, cpuThreadNum) {
+        if (arguments.length === 0) return paddleApi.initOcr()
+        if (arguments.length === 1) return paddleApi.initOcr(arguments[0])
+        return paddleApi.initOcr(arguments[0], arguments[1])
+    }
+
+    paddle.initOcrWithConfig = function (config) {
+        if (!config) return false
+        return paddleApi.initOcrWithConfig(config)
+    }
+
+    paddle.getOcrConfig = function () {
+        return paddleApi.getOcrConfig()
+    }
+
+    paddle.release = function () {
+        return paddleApi.release()
+    }
+
+    paddle.releaseDelayed = function (delayMillis) {
+        if (arguments.length === 0) return paddleApi.releaseDelayed()
+        return paddleApi.releaseDelayed(arguments[0])
     }
 
     return paddle
