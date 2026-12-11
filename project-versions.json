@@ -1,8 +1,8 @@
 {
-  "appVersionCode": 6608,
-  "appVersionName": "6.6.0.8",
-  "devVersionCode": 6608,
-  "devVersionName": "6.6.0.8",
+  "appVersionCode": 66010,
+  "appVersionName": "6.6.0.10",
+  "devVersionCode": 66010,
+  "devVersionName": "6.6.0.10",
   "target": 28,
   "mini": 21,
   "compile": 34,

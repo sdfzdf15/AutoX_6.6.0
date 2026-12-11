@@ -299,6 +299,34 @@ module.exports = function (runtime, scope) {
             Imgproc.Canny(img.mat, mat, threshold1, threshold2, apertureSize, L2gradient);
             return images.matToImage(mat);
         }
+        images.getStructuringElement = function (shape, size) {
+            initIfNeeded();
+            var shapeMap = {
+                "RECT": Imgproc.MORPH_RECT,
+                "CROSS": Imgproc.MORPH_CROSS,
+                "ELLIPSE": Imgproc.MORPH_ELLIPSE
+            };
+            shape = shapeMap[shape] != undefined ? shapeMap[shape] : shape;
+            return Imgproc.getStructuringElement(shape, newSize(size));
+        }
+
+        images.morphologyEx = function (img, op, kernel, iterations) {
+            initIfNeeded();
+            iterations = iterations == undefined ? 1 : iterations;
+            var opMap = {
+                "ERODE": Imgproc.MORPH_ERODE,
+                "DILATE": Imgproc.MORPH_DILATE,
+                "OPEN": Imgproc.MORPH_OPEN,
+                "CLOSE": Imgproc.MORPH_CLOSE,
+                "GRADIENT": Imgproc.MORPH_GRADIENT,
+                "TOPHAT": Imgproc.MORPH_TOPHAT,
+                "BLACKHAT": Imgproc.MORPH_BLACKHAT
+            };
+            op = opMap[op] != undefined ? opMap[op] : op;
+            var mat = new Mat();
+            Imgproc.morphologyEx(img.mat, mat, op, kernel, new Point(-1, -1), iterations);
+            return images.matToImage(mat);
+        }
 
         images.findContours = function (img, options) {
             initIfNeeded();
@@ -579,6 +607,21 @@ module.exports = function (runtime, scope) {
         images.matToImage = function (img) {
             initIfNeeded();
             return Image.ofMat(img);
+        }
+        images.create = function (width, height, color) {
+            initIfNeeded();
+            var mat;
+            if (color == undefined) {
+                mat = Mat.zeros(height, width, CvType.CV_8UC4);
+            } else {
+                mat = new Mat(height, width, CvType.CV_8UC4, toScalar(color));
+            }
+            return images.matToImage(mat);
+        }
+
+        images.imageToMat = function (img) {
+            initIfNeeded();
+            return img.mat;
         }
 
 
