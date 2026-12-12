@@ -2,8 +2,13 @@ name: Android CI build
 on:
   workflow_dispatch:
   push:
-    tags:
-      - '*'
+    branches:
+      - master
+      - main
+  pull_request:
+    branches:
+      - master
+      - main
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -58,6 +63,13 @@ jobs:
           mv app-v6-armeabi-v7a-*.apk Autox-v6-armeabi-v7a-release-${{steps.vars.outputs.short_ref}}.apk
           mv app-v6-universal-*.apk Autox-v6-universal-release-${{steps.vars.outputs.short_ref}}.apk
           ls
+
+      - name: Upload APK to Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: autox-apk-${{steps.vars.outputs.short_ref}}
+          path: build/app/signed/*.apk
+          retention-days: 7
 
       - name: Upload APK to Release
         uses: softprops/action-gh-release@v1
