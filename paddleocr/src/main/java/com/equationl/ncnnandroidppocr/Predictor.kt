@@ -48,7 +48,6 @@ class Predictor private constructor() {
 
     val maxCores = Runtime.getRuntime().availableProcessors()
 
-    var isDrawTextBox: Boolean = false
 
     companion object {
         @Volatile
@@ -315,7 +314,7 @@ class Predictor private constructor() {
             rawResultArray = transformToAutoXResult(ncnnResult)
             Log.i(TAG, "Inference Time: $inferenceTime ms, Box Size: ${rawResultArray?.size}")
 
-            if (isDrawTextBox) {
+            if (ocrConfig.isDrawTextBox) {
                 drawResults(rawResultArray ?: emptyList())
             }
 
@@ -359,10 +358,10 @@ class Predictor private constructor() {
     }
 
     private fun drawResults(results: List<OcrResult>) {
-        if (!isDrawTextBox) return
+        if (!ocrConfig.isDrawTextBox) return
 
         outputImage?.recycle()
-        outputImage = inputImage?.copy(Bitmap.Config.ARGB_8888, false)
+        outputImage = inputImage?.copy(Bitmap.Config.ARGB_8888, true)
 
         val canvas = Canvas(outputImage!!)
         val paint = Paint().apply {
@@ -394,7 +393,7 @@ class Predictor private constructor() {
 
         val sorted = results.sorted()
 
-        if (isDrawTextBox && outputImage != null) {
+        if (ocrConfig.isDrawTextBox && outputImage != null) {
             return sorted.map { it.copy(drawBitmap = outputImage) }
         }
         return sorted
